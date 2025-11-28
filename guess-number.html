@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜数字游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .game-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .attempts {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .input-group {
+            margin: 20px 0;
+        }
+        
+        input[type="number"] {
+            width: 120px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #newGame {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        
+        #hint {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+        }
+        
+        .hint-small {
+            color: #e74c3c;
+        }
+        
+        .hint-large {
+            color: #3498db;
+        }
+        
+        .hint-correct {
+            color: #2ecc71;
+            font-size: 24px;
+        }
+        
+        .game-history {
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        #historyList {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        #historyList li {
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 猜数字游戏</h1>
+        <p class="subtitle">我想了一个 1-100 之间的数字，猜猜看！</p>
+        
+        <div class="game-info">
+            <p>尝试次数: <span class="attempts" id="attemptCount">0</span></p>
+            <p>范围: 1 - 100</p>
+        </div>
+        
+        <div class="input-group">
+            <input type="number" id="guessInput" min="1" max="100" placeholder="输入数字">
+            <button onclick="checkGuess()">猜一下</button>
+        </div>
+        
+        <div id="hint"></div>
+        
+        <button id="newGame" onclick="newGame()">新游戏</button>
+        <button onclick="showHint()">给点提示</button>
+        
+        <div class="game-history">
+            <div class="history-title">猜测历史:</div>
+            <ul id="historyList"></ul>
+        </div>
+    </div>
+
+    <script>
+        // 游戏变量
+        let targetNumber;
+        let attempts;
+        let gameHistory;
+
+        // 初始化新游戏
+        function newGame() {
+            targetNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            gameHistory = [];
+            
+            document.getElementById('attemptCount').textContent = attempts;
+            document.getElementById('hint').innerHTML = '';
+            document.getElementById('guessInput').value = '';
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('guessInput').focus();
+            
+            console.log('目标数字:', targetNumber); // 调试用，正式版可以删除
+        }
+
+        // 检查猜测
+        function checkGuess() {
+            const guessInput = document.getElementById('guessInput');
+            const guess = parseInt(guessInput.value);
+            const hintElement = document.getElementById('hint');
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                hintElement.innerHTML = '<span style="color: #e74c3c;">请输入1-100之间的数字！</span>';
+                return;
+            }
+            
+            attempts++;
+            document.getElementById('attemptCount').textContent = attempts;
+            
+            // 添加到历史记录
+            const historyItem = document.createElement('li');
+            gameHistory.push(guess);
+            
+            let hintText = '';
+            let hintClass = '';
+            
+            if (guess > targetNumber) {
+                hintText = `📈 太大了！`;
+                hintClass = 'hint-large';
+            } else if (guess < targetNumber) {
+                hintText = `📉 太小了！`;
+                hintClass = 'hint-small';
+            } else {
+                hintText = `🎉 恭喜！你用了 ${attempts} 次猜对了数字 ${targetNumber}！`;
+                hintClass = 'hint-correct';
+                guessInput.disabled = true;
+            }
+            
+            hintElement.innerHTML = `<span class="${hintClass}">${hintText}</span>`;
+            
+            // 更新历史记录
+            updateHistory();
+            
+            // 清空输入框并聚焦
+            guessInput.value = '';
+            if (guess !== targetNumber) {
+                guessInput.focus();
+            }
+        }
+
+        // 更新历史记录
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            gameHistory.forEach((guess, index) => {
+                const li = document.createElement('li');
+                let icon = guess > targetNumber ? '📈' : (guess < targetNumber ? '📉' : '🎯');
+                let result = guess === targetNumber ? ' (正确!)' : '';
+                li.textContent = `第${index + 1}次: ${guess} ${icon}${result}`;
+                historyList.appendChild(li);
+            });
+            
+            // 滚动到底部
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+
+        // 显示提示
+        function showHint() {
+            const hintElement = document.getElementById('hint');
+            const range = Math.abs(targetNumber - 50);
+            
+            if (range > 25) {
+                hintElement.innerHTML = '💡 提示: 数字离50比较远';
+            } else {
+                hintElement.innerHTML = '💡 提示: 数字在25-75之间';
+            }
+            
+            // 3秒后清除提示
+            setTimeout(() => {
+                if (!hintElement.innerHTML.includes('恭喜') && 
+                    !hintElement.innerHTML.includes('太大了') && 
+                    !hintElement.innerHTML.includes('太小了')) {
+                    hintElement.innerHTML = '';
+                }
+            }, 3000);
+        }
+
+        // 键盘支持
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+
+        // 页面加载时开始新游戏
+        window.onload = newGame;
+    </script>
+</body>
+</html>
